@@ -45,6 +45,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2}'],
+        // /styles supplier photos (2.5 MB) load on demand, not into every visitor's precache.
+        globIgnores: ['style-photos/**'],
         // /book?message=... (Cabinet Planner fallback) must still match the precached /book page.
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^message$/],
         // Static multi-page site: no app-shell fallback. Without this, a URL the precache does not

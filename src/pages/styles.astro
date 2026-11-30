@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'
+import StylePicker from '../components/StylePicker'
+import { CONFIG } from '../config'
+
+const s = CONFIG.styles
+---
+
+<Base title={s.title} description={s.description}>
+  <section class="bg-gradient-to-b from-warm-100 to-warm-50 py-8 md:py-10 text-center">
+    <div class="max-w-3xl mx-auto px-4">
+      <p class="text-warm-700 text-xs font-semibold tracking-widest uppercase mb-2">{s.eyebrow}</p>
+      <h1 class="font-heading text-3xl md:text-5xl font-bold text-warm-900 mb-3">{s.headline}</h1>
+      <p class="text-stone-600 text-sm md:text-base leading-relaxed max-w-xl mx-auto">{s.intro}</p>
+    </div>
+  </section>
+
+  <StylePicker client:load />
+</Base>

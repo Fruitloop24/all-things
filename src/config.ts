@@ -24,6 +24,30 @@ export interface PriceRange {
   high: number
 }
 
+// ─── STYLES PAGE (/styles) ───
+/** Manufacturer / supplier photos, used on /styles only (the one page that is not real job photos). */
+const STYLE_PHOTOS = '/style-photos'
+const cab = (file: string, alt: string, w: number, h: number): Photo => ({ src: `${STYLE_PHOTOS}/cabinets/${file}.webp`, alt, w, h })
+const floor = (file: string, alt: string, w: number, h: number): Photo => ({ src: `${STYLE_PHOTOS}/floors/${file}.webp`, alt, w, h })
+
+/** One cabinet line from the supplier catalog: a door style in one color or wood. */
+export interface CabinetLine {
+  key: string
+  /** Color / wood name as the catalog prints it. */
+  name: string
+  /** Key of the door style it belongs to (styles.cabinets.doorStyles). */
+  door: string
+  wood: string
+  /** Straight-on sample door photo (drawer front on top, door below). */
+  doorPhoto: Photo
+  kitchens: Photo[]
+}
+export interface FloorTile {
+  key: string
+  name: string
+  photo: Photo
+}
+
 /**
  * Cabinet pricing for the Cabinet Planner ballpark.
  * If CONFIG.cabinets.pricing is null the planner shows NO dollar figures.
@@ -205,6 +229,7 @@ export const CONFIG = {
     { to: '/build', label: 'Build & Remodel', short: 'Build' },
     { to: '/custom', label: 'Custom Work', short: 'Custom' },
     { to: '/studio', label: 'Flooring & Design', short: 'Flooring' },
+    { to: '/styles', label: 'Styles & Samples', short: 'Styles' },
     { to: '/about', label: 'About Us', short: 'About' },
   ] as { to: string; label: string; short?: string }[],
   mobileNav: [
@@ -652,9 +677,133 @@ export const CONFIG = {
       { label: 'Build & Remodel', to: '/build' },
       { label: 'Custom Work', to: '/custom' },
       { label: 'Flooring & Design', to: '/studio' },
+      { label: 'Styles & Samples', to: '/styles' },
       { label: 'About Us', to: '/about' },
       { label: 'Set up an estimate', to: '/book' },
     ],
+  },
+
+  // ─── STYLES PAGE (/styles) ───
+  // Cabinet lines, photos and features come from the supplier catalog (Suncrest Supply, Nuvelle
+  // Cabinets e-book 10.2.26). Flooring collections come from Southern Wholesale Flooring.
+  // No prices on this page. To drop a line or a floor, delete its row.
+  styles: {
+    title: 'Cabinet & Floor Styles',
+    description: 'Pick a cabinet door style, a color and hardware, or browse flooring. Then set up a time to see samples with All Things Flooring & Tile in Eastman, GA.',
+    eyebrow: 'Styles and samples',
+    headline: 'Pick a style. See it before you choose.',
+    intro: 'Pick a door, a color and the hardware to get a feel for what you like. Then we will bring it to life with real samples you can see and touch.',
+    tabs: [
+      { key: 'cabinets', label: 'Cabinets' },
+      { key: 'floors', label: 'Flooring' },
+    ],
+    photoNote: 'Manufacturer photos. Colors on a screen are close, not exact. Real samples settle it.',
+    bar: {
+      ballpark: 'Get a ballpark',
+      samples: 'See samples in person',
+      cabinetsBallparkHref: '/cabinets#planner',
+      floorsBallparkHref: '/studio',
+    },
+    /** First line of the message the sample button sends to /book. Ron sees it on the request. */
+    sampleTag: 'Sample visit request',
+    cabinets: {
+      steps: { door: '1. Door style', color: '2. Color or wood', hardware: '3. Hardware' },
+      doorStyles: [
+        { key: 'shaker', label: 'Shaker', desc: 'Flat center panel, clean square frame.' },
+        { key: 'raised', label: 'Raised panel', desc: 'Traditional, with a shaped center panel.' },
+        { key: 'frame', label: 'Frame', desc: 'A slimmer frame with a stepped inside edge.' },
+        { key: 'flat', label: 'Flat panel, detailed edge', desc: 'Flat panel with a decorative edge.' },
+      ],
+      lines: [
+        { key: 'white-shaker', name: 'White Shaker', door: 'shaker', wood: 'Solid maple and birch, painted', doorPhoto: cab('white-shaker-door', 'White Shaker sample cabinet door', 500, 987), kitchens: [cab('white-shaker-1', 'Kitchen with White Shaker cabinets', 1241, 519), cab('white-shaker-2', 'White Shaker kitchen with an island', 788, 467), cab('white-shaker-3', 'White Shaker base cabinets with doors open', 500, 346)] },
+        { key: 'classic-cream', name: 'Classic Cream', door: 'shaker', wood: 'Solid maple and birch, painted', doorPhoto: cab('classic-cream-door', 'Classic Cream sample cabinet door', 314, 564), kitchens: [cab('classic-cream-1', 'Kitchen with Classic Cream cabinets', 1400, 717)] },
+        { key: 'fresh-sage', name: 'Fresh Sage', door: 'shaker', wood: 'Solid maple and birch, painted', doorPhoto: cab('fresh-sage-door', 'Fresh Sage sample cabinet door', 375, 712), kitchens: [cab('fresh-sage-1', 'Kitchen with Fresh Sage cabinets', 788, 477), cab('fresh-sage-2', 'Fresh Sage cabinets with a wine rack', 407, 366)] },
+        { key: 'platinum-shaker', name: 'Platinum Shaker', door: 'shaker', wood: 'Solid maple and birch, painted', doorPhoto: cab('platinum-shaker-door', 'Platinum Shaker sample cabinet door', 499, 987), kitchens: [cab('platinum-shaker-1', 'Kitchen with Platinum Shaker cabinets', 788, 450), cab('platinum-shaker-2', 'Platinum Shaker kitchen with glass doors', 486, 365)] },
+        { key: 'midnight-black', name: 'Midnight Black Shaker', door: 'shaker', wood: 'Solid maple and birch, painted', doorPhoto: cab('midnight-black-door', 'Midnight Black Shaker sample cabinet door', 356, 680), kitchens: [cab('midnight-black-1', 'Kitchen with Midnight Black Shaker cabinets', 788, 437), cab('midnight-black-2', 'Midnight Black Shaker drawer bases', 486, 370)] },
+        { key: 'carmel-shaker', name: 'Carmel Shaker', door: 'shaker', wood: 'Solid maple and birch, stained', doorPhoto: cab('carmel-shaker-door', 'Carmel Shaker sample cabinet door', 372, 706), kitchens: [cab('carmel-shaker-1', 'Kitchen with Carmel Shaker cabinets', 788, 470), cab('carmel-shaker-2', 'Carmel Shaker island', 500, 349)] },
+        { key: 'hickory-shaker', name: 'Hickory Shaker', door: 'shaker', wood: 'American hickory', doorPhoto: cab('hickory-shaker-door', 'Hickory Shaker sample cabinet door', 498, 987), kitchens: [cab('hickory-shaker-1', 'Kitchen with Hickory Shaker cabinets', 791, 772)] },
+        { key: 'rustic-hickory', name: 'Rustic Hickory', door: 'shaker', wood: 'American hickory, dark stain', doorPhoto: cab('rustic-hickory-door', 'Rustic Hickory sample cabinet door', 375, 687), kitchens: [cab('rustic-hickory-1', 'Kitchen with Rustic Hickory cabinets', 768, 514)] },
+        { key: 'aspen-white', name: 'Aspen White', door: 'raised', wood: 'Solid maple and birch, painted', doorPhoto: cab('aspen-white-door', 'Aspen White sample cabinet door', 496, 986), kitchens: [cab('aspen-white-1', 'Kitchen with Aspen White cabinets', 787, 369), cab('aspen-white-2', 'Aspen White kitchen, second view', 787, 449)] },
+        { key: 'greek-villa', name: 'Greek Villa', door: 'frame', wood: 'Solid maple and birch, painted', doorPhoto: cab('greek-villa-door', 'Greek Villa sample cabinet door', 420, 750), kitchens: [cab('greek-villa-1', 'Kitchen with Greek Villa cabinets', 1243, 729)] },
+        { key: 'designer-natural', name: 'Designer Natural', door: 'frame', wood: 'Solid maple and birch, natural finish', doorPhoto: cab('designer-natural-door', 'Designer Natural sample cabinet door', 424, 756), kitchens: [cab('designer-natural-1', 'Kitchen with Designer Natural cabinets', 1242, 789)] },
+        { key: 'winchester-grey', name: 'Winchester Grey', door: 'flat', wood: 'Solid maple and birch, stained', doorPhoto: cab('winchester-grey-door', 'Winchester Grey sample cabinet door', 362, 717), kitchens: [cab('winchester-grey-1', 'Kitchen with Winchester Grey cabinets', 788, 450), cab('winchester-grey-2', 'Winchester Grey drawer bases', 486, 365)] },
+        { key: 'west-point-grey', name: 'West Point Grey', door: 'flat', wood: 'Solid maple and birch, stained', doorPhoto: cab('west-point-grey-door', 'West Point Grey sample cabinet door', 360, 715), kitchens: [cab('west-point-grey-1', 'Kitchen with West Point Grey cabinets', 788, 448), cab('west-point-grey-2', 'West Point Grey kitchen, second view', 788, 367)] },
+      ] as CabinetLine[],
+      hardware: {
+        note: 'Hardware is here to give you an idea. We can order just about any knob or pull you like.',
+        shapes: [
+          { key: 'bar', label: 'Bar pull' },
+          { key: 'knob', label: 'Round knob' },
+          { key: 'cup', label: 'Cup pull' },
+          { key: 'none', label: 'None' },
+        ],
+        finishes: [
+          { key: 'black', label: 'Matte black', color: '#1f1d1b' },
+          { key: 'nickel', label: 'Brushed nickel', color: '#b4b7bb' },
+          { key: 'brass', label: 'Brass', color: '#b8944f' },
+          { key: 'bronze', label: 'Oil-rubbed bronze', color: '#4b3628' },
+        ],
+      },
+      galleryHeadline: 'See it in a kitchen',
+      insideHeadline: 'What comes standard',
+      inside: [
+        'Solid hardwood door frames and face frames',
+        'Half-inch plywood boxes: sides, tops and bottoms',
+        'Three-quarter-inch plywood shelves',
+        'Soft-close doors and drawers',
+        'Dovetail hardwood drawer boxes',
+        'Full-extension drawer glides',
+      ],
+    },
+    floors: {
+      intro: 'A few of the floors we can get. Tap any you like and we will bring samples.',
+      groups: [
+        {
+          key: 'waterproof',
+          title: 'Waterproof plank',
+          desc: 'Vinyl plank with a rigid core. Good for kitchens, baths and busy houses.',
+          tiles: [
+            { key: 'diamond-floor', name: 'Diamond Floor', photo: floor('diamond-floor', 'Room with Diamond Floor waterproof plank', 1100, 851) },
+            { key: 'diamond-bevel', name: 'Diamond Bevel', photo: floor('diamond-bevel', 'Room with Diamond Bevel waterproof plank', 990, 900) },
+            { key: 'sapphire', name: 'Sapphire Rigid', photo: floor('sapphire', 'Room with Sapphire Rigid waterproof plank', 1012, 900) },
+            { key: 'rocko-spc', name: 'Rocko SPC', photo: floor('rocko-spc', 'Room with Rocko SPC waterproof plank', 800, 600) },
+            { key: 'core-floor', name: 'Core Floor', photo: floor('core-floor', 'Room with Core Floor waterproof plank', 788, 900) },
+            { key: 'core-floor-ultimate', name: 'Core Floor Ultimate', photo: floor('core-floor-ultimate', 'Room with Core Floor Ultimate waterproof plank', 1097, 900) },
+            { key: 'plantation-plank', name: 'Plantation Plank', photo: floor('plantation-plank', 'Room with Plantation Plank waterproof flooring', 1100, 825) },
+          ],
+        },
+        {
+          key: 'solid',
+          title: 'Solid hardwood',
+          desc: 'Real wood all the way through. Can be sanded and refinished.',
+          tiles: [
+            { key: 'kennesaw-plank', name: 'Kennesaw Oak', photo: floor('kennesaw-plank', 'Room with Kennesaw Oak solid hardwood', 608, 710) },
+            { key: 'american-hickory', name: 'American Hickory', photo: floor('american-hickory', 'Room with American Hickory solid hardwood', 1024, 795) },
+            { key: 'montana-plank', name: 'Montana Acacia', photo: floor('montana-plank', 'Room with Montana Acacia solid hardwood', 1100, 810) },
+            { key: 'autumnridge', name: 'Autumnridge', photo: floor('autumnridge', 'Room with Autumnridge solid hardwood', 680, 900) },
+          ],
+        },
+        {
+          key: 'engineered',
+          title: 'Engineered hardwood',
+          desc: 'A real wood top layer on a stable core.',
+          tiles: [
+            { key: 'chesapeake-oak', name: 'Chesapeake', photo: floor('chesapeake-oak', 'Room with Chesapeake engineered hardwood', 913, 900) },
+            { key: 'highland-hickory', name: 'Highland Hickory', photo: floor('highland-hickory', 'Room with Highland Hickory engineered hardwood', 990, 900) },
+            { key: 'santa-fe', name: 'Santa Fe', photo: floor('santa-fe', 'Room with Santa Fe engineered hardwood', 747, 900) },
+            { key: 'eldorado-plank', name: 'Eldorado Plank', photo: floor('eldorado-plank', 'Room with Eldorado Plank engineered hardwood', 1037, 900) },
+            { key: 'valinge-woodura', name: 'Valinge Viken', photo: floor('valinge-woodura', 'Room with Valinge Viken engineered hardwood', 720, 900) },
+            { key: 'augusta-plank', name: 'Augusta', photo: floor('augusta-plank', 'Room with Augusta engineered hardwood', 1100, 725) },
+          ],
+        },
+        {
+          key: 'laminate',
+          title: 'Laminate',
+          desc: 'Waterproof laminate in ten patterns.',
+          tiles: [{ key: 'aquapro-xpt', name: 'AquaPro XPT', photo: floor('lam-1', 'Room with AquaPro XPT waterproof laminate', 1100, 618) }],
+        },
+      ] as { key: string; title: string; desc: string; tiles: FloorTile[] }[],
+    },
   },
 
   // ─── DESIGN STUDIO ───

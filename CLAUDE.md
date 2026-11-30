@@ -32,6 +32,7 @@ src/
       SimplePlanner.tsx          # island: ballpark planner from RangePricing, kind="custom" | "build"
     Studio.tsx                   # island: room visualizer + flooring cost calculator (/studio)
     BookingForm.tsx              # island: /book quick-connect form (Cerul-backed)
+    StylePicker.tsx              # island: /styles. Real sample-door photo with hardware drawn over it in SVG; sticky tab switch + action bar
   pages/
     index.astro                  # Hero gallery (word synced to panel), pick-where-to-start cards, reviews, suppliers, app, FAQ, CTA
     cabinets.astro               # Banner, intro, Cabinet Planner, gallery by room, page FAQ
@@ -39,6 +40,7 @@ src/
     custom.astro                 # Banner, intro, custom planner, barrel table, other one-off work, page FAQ
     book.astro                   # Set up an estimate (BookingForm) + supplier bar
     studio.astro                 # "Flooring & Design" (URL stays /studio): visualizer + flooring calculator
+    styles.astro                 # "Styles & Samples" (/styles): cabinet door/color/hardware picker + flooring tiles, no prices
     about.astro
 public/_redirects                # /newsletter /community /partners /resources -> / (301), pages removed 2026-11
 worker/                          # Room visualizer worker. Do not touch from site work.
@@ -50,6 +52,7 @@ worker/                          # Room visualizer worker. Do not touch from sit
 - **Static output, no CF adapter:** `astro build` emits a plain `dist/` of HTML + assets. No `@astrojs/cloudflare` adapter — adding it splits output and breaks CF Pages routing.
 - **Interactivity via islands only:** Preact islands: `Studio.tsx`, `planner/CabinetPlanner.tsx`, `planner/SimplePlanner.tsx`, `BookingForm.tsx`. Landing hero gallery, review carousel and mobile menu are vanilla `<script>` blocks. The hero is one timeline: `show()` sets the panel and its `data-word` together.
 - **Photos:** real job photos only, on R2 at `https://social.cerul.org/all-thing/site-images/work/<name>.webp` (bucket `cerul-social-media`, prefix `all-thing/site-images/`). Listed once in `PHOTOS` in config with alt + pixel size. No stock, no generated images, with one exception: `PHOTOS.barndoExample` is an owner-approved example image (alt text says "Example"; owner chose no caption). Swap it when a real photo comes. No during/after pairs (owner found them confusing); the `before-*` photos are not used.
+- **/styles is the one page with supplier photos (owner decision 2026-11-30).** Cabinet lines, door and kitchen photos and the standard-features list come from the Suncrest Supply Nuvelle catalog (13 lines, 4 door styles); flooring room scenes come from Southern Wholesale Flooring. Files live in `public/style-photos/` (not R2) and are kept out of the PWA precache (`globIgnores` in `astro.config.ts`). Everything is rows in `CONFIG.styles`: delete a row to drop a line or a floor. No prices on the page. "See samples in person" sends the picks to /book with the first line `Sample visit request`; "Get a ballpark" goes to the planner on /cabinets or the calculator on /studio. Hardware is drawn, not a product list.
 - **Showroom is closed (since 2026-08-31).** No showroom, walk-in, "stop by" or store-hours copy anywhere (pages, FAQ, team bios, JSON-LD, manifest). Phone and the site are the only ways in. Street address stays in footer + JSON-LD only.
 - **Copy rules:** no em-dashes, never "AI" in customer-facing copy, reviews in `testimonials` are real Google reviews, verbatim. No invented prices, towns or counts.
 - **Ballpark planners (funnel, not quotes):** all three section pages have one. The goal is a call or a form, so each loads with a default picked and a number already showing, a few chips and one slider, and ONE result box: the ballpark, one line saying what it covers, one disclaimer, "Send this to Ron and Jayme" and "Or call". Keep ranges TIGHT (high is about 1.4x low); a wide range reads as no answer. Ranges are GENERAL typical prices, not Ron's list, marked so in config: `cabinets.pricing` (per ft of wall by grade + countertop per sq ft, rounds to $100), `build.planner.pricing` (per sq ft or flat, rounds to $500), `custom.planner.pricing` (flat / per ft / per sq ft, rounds to $100). Sized items carry their slider in `size`. Page FAQs quote the same numbers: change both together. The ballpark goes to /book marked "ballpark only".
