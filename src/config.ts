@@ -692,7 +692,7 @@ export const CONFIG = {
     description: 'Pick a cabinet door style, a color and hardware, or browse flooring. Then set up a time to see samples with All Things Flooring & Tile in Eastman, GA.',
     eyebrow: 'Styles and samples',
     headline: 'Pick a style. See it before you choose.',
-    intro: 'Pick a door, a color and the hardware to get a feel for what you like. Then we will bring it to life with real samples you can see and touch.',
+    intro: 'Pick a door, a color and the hardware to get a feel for what you like. Then set up a visit to see and touch the real samples at our shop.',
     tabs: [
       { key: 'cabinets', label: 'Cabinets' },
       { key: 'floors', label: 'Flooring' },
@@ -700,12 +700,12 @@ export const CONFIG = {
     photoNote: 'Manufacturer photos. Colors on a screen are close, not exact. Real samples settle it.',
     bar: {
       ballpark: 'Get a ballpark',
-      samples: 'See samples in person',
+      samples: 'See samples in store',
       cabinetsBallparkHref: '/cabinets#planner',
       floorsBallparkHref: '/studio',
     },
     /** First line of the message the sample button sends to /book. Ron sees it on the request. */
-    sampleTag: 'Sample visit request',
+    sampleTag: 'In-store sample visit request',
     cabinets: {
       steps: { door: '1. Door style', color: '2. Color or wood', hardware: '3. Hardware' },
       doorStyles: [
@@ -756,7 +756,7 @@ export const CONFIG = {
       ],
     },
     floors: {
-      intro: 'A few of the floors we can get. Tap any you like and we will bring samples.',
+      intro: 'A few of the floors we can get. Tap any you like, then set up a visit to see the samples.',
       groups: [
         {
           key: 'waterproof',
