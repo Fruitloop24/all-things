@@ -1,0 +1,30 @@
+---
+// Sale band under the header on every page while CONFIG.sale.active. Hides itself after
+// CONFIG.sale.until (browser date), so a missed rebuild never shows an expired offer.
+import { CONFIG } from '../config'
+const s = CONFIG.sale
+---
+
+{
+  s.active && (
+    <section data-sale-until={s.until} class="bg-warm-100 border-b border-warm-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 md:py-3.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-center sm:text-left">
+        <p class="text-stone-800 text-sm md:text-base leading-snug">
+          <span class="inline-block bg-warm-700 text-white text-[11px] font-bold tracking-widest uppercase px-2 py-0.5 rounded mr-2 align-middle">{s.label}</span>
+          <span class="font-heading font-bold text-warm-900">{s.headline}</span>
+          {' '}<span class="text-stone-600">{s.terms}</span>
+        </p>
+        <a href={CONFIG.booking} class="shrink-0 bg-warm-700 hover:bg-warm-800 text-white px-4 py-2 rounded-lg text-sm font-semibold no-underline whitespace-nowrap transition-colors">
+          {CONFIG.cta.primary.text}
+        </a>
+      </div>
+    </section>
+  )
+}
+
+<script is:inline>
+  document.querySelectorAll('[data-sale-until]').forEach(function (el) {
+    var until = new Date(el.getAttribute('data-sale-until') + 'T23:59:59')
+    if (new Date() > until) el.remove()
+  })
+</script>

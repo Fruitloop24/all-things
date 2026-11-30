@@ -89,7 +89,7 @@ function Cabinets({ line, setLine, shape, setShape, finish, setFinish }: {
       <div class="grid md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-6 md:gap-12 items-start">
         {/* Always-on preview: a kitchen in the chosen line, with the real sample door (and the
             chosen hardware drawn on it) set over its corner. Stays pinned while you pick. */}
-        <div class="[@media(min-height:740px)]:sticky top-[10.9rem] md:top-48 z-20 -mx-4 px-4 pt-3 pb-2 md:m-0 md:p-0 bg-warm-50">
+        <div class="[@media(min-height:740px)]:sticky top-[3.4rem] md:top-48 z-20 -mx-4 px-4 pt-3 pb-2 md:m-0 md:p-0 bg-warm-50">
           <div class="relative">
             <div class="rounded-2xl overflow-hidden border border-warm-100 bg-warm-100 shadow-sm aspect-[2/1] md:aspect-[16/10]">
               <img key={kitchen.src} src={kitchen.src} alt={kitchen.alt} width={kitchen.w} height={kitchen.h} class="w-full h-full object-cover" decoding="async" />
@@ -302,7 +302,7 @@ export default function StylePicker() {
   return (
     <div>
       {/* Tab switch, pinned under the site header. */}
-      <div class="sticky top-30 z-30 bg-warm-50/95 backdrop-blur-sm border-b border-warm-200">
+      <div class="sticky top-0 md:top-30 z-30 bg-warm-50/95 backdrop-blur-sm border-b border-warm-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
           <div role="tablist" aria-label="Styles" class="inline-flex rounded-xl bg-warm-100 p-1">
             {S.tabs.map((t) => {
@@ -326,7 +326,7 @@ export default function StylePicker() {
         </div>
       </div>
 
-      <div id="styles-top" class="scroll-mt-48 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 pb-28">
+      <div id="styles-top" class="scroll-mt-16 md:scroll-mt-48 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 pb-28">
         {tab === 'cabinets' ? (
           <Cabinets line={line} setLine={setLine} shape={shape} setShape={setShape} finish={finish} setFinish={setFinish} />
         ) : (

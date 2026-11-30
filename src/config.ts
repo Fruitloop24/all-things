@@ -222,6 +222,20 @@ export const CONFIG = {
     },
   },
 
+  // ─── SALE (band under the header on every page + the phone strip) ───
+  // Ron, by text 2026-11-30: up to 20% off kitchen cabinets, up to 20% off flooring orders of
+  // $1,500 or more, for December (he may extend). To end it: active: false. The band and the
+  // strip also hide themselves after `until`.
+  sale: {
+    active: true,
+    until: '2026-12-31',
+    label: 'December sale',
+    headline: 'Up to 20% off cabinets and flooring.',
+    terms: 'Kitchen cabinets, and flooring orders of $1,500 or more. Through December 31.',
+    /** Short line for the phone strip at the very top (phones show only this and the number). */
+    strip: 'Up to 20% off in December',
+  },
+
   // ─── NAVIGATION ───
   nav: [
     { to: '/', label: 'Home' },
@@ -234,10 +248,11 @@ export const CONFIG = {
   ] as { to: string; label: string; short?: string }[],
   mobileNav: [
     { to: '/', label: 'Home', icon: 'home' },
+    { to: '/studio', label: 'Flooring', icon: 'flooring' },
     { to: '/cabinets', label: 'Cabinets', icon: 'cabinets' },
+    { to: '/styles', label: 'Samples', icon: 'samples' },
     { to: '/book', label: 'Estimate', icon: 'estimate' },
-    { to: 'tel:4782986012', label: 'Call', icon: 'call' },
-  ] as { to: string; label: string; icon: 'home' | 'cabinets' | 'estimate' | 'call' }[],
+  ] as { to: string; label: string; icon: 'home' | 'flooring' | 'cabinets' | 'samples' | 'estimate' | 'call' }[],
 
   // ─── HERO (landing rotating gallery) ───
   hero: {

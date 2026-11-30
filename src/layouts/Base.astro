@@ -5,6 +5,7 @@ import { CONFIG } from '../config'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import MobileNav from '../components/MobileNav.astro'
+import SaleBanner from '../components/SaleBanner.astro'
 import SchemaLocalBusiness from '../components/SchemaLocalBusiness.astro'
 import { pwaInfo } from 'virtual:pwa-info'
 
@@ -13,9 +14,11 @@ interface Props {
   description?: string
   canonical?: string
   image?: string
+  /** Phones only: header scrolls away instead of staying pinned (used on /styles). */
+  unpinHeaderMobile?: boolean
 }
 
-const { title, description, canonical, image } = Astro.props
+const { title, description, canonical, image, unpinHeaderMobile = false } = Astro.props
 const pageTitle = title ? `${title} | ${CONFIG.appName}` : `${CONFIG.appName} | ${CONFIG.tagline}`
 const pageDesc = description ?? CONFIG.seo.description
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site).toString()
@@ -76,8 +79,9 @@ const ogImage = image ?? new URL('/pwa-512.png', Astro.site).toString()
     <script src="/src/pwa.ts"></script>
   </head>
   <body class="bg-warm-50 text-stone-800 antialiased min-h-screen flex flex-col">
-    <Header />
-    <main class="flex-1 pb-24 md:pb-0 pt-30">
+    <Header unpinMobile={unpinHeaderMobile} />
+    <main class="flex-1 pb-24 md:pb-0 pt-22 md:pt-30">
+      <SaleBanner />
       <slot />
     </main>
     <Footer />

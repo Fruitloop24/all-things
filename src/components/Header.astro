@@ -6,14 +6,20 @@ const isActive = (to: string) =>
   to === '/' ? path === '/' : path === to || path.startsWith(to + '/')
 
 const navItems = CONFIG.nav
+
+interface Props {
+  /** Phones only: let the header scroll away with the page (the bottom nav stays). Desktop is always pinned. */
+  unpinMobile?: boolean
+}
+const { unpinMobile = false } = Astro.props
 ---
 
-<header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-warm-200 shadow-sm">
+<header class:list={[unpinMobile ? 'absolute md:fixed' : 'fixed', 'top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-warm-200 shadow-sm']}>
   {
     /* Top strip on every page: the business line, or the hiring flash while CONFIG.hiring.active. */
     CONFIG.hiring.active ? (
       <a href={CONFIG.hiring.phone.href} class="block bg-warm-800 text-warm-50 no-underline hover:bg-warm-900 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm whitespace-nowrap overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 md:h-10 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm whitespace-nowrap overflow-hidden">
           <span class="animate-pulse bg-warm-300 text-warm-900 font-bold text-[10px] sm:text-[11px] tracking-widest px-2 py-0.5 rounded shrink-0">
             {CONFIG.hiring.label}
           </span>
@@ -26,23 +32,28 @@ const navItems = CONFIG.nav
     
     ) : (
       <a href={CONFIG.phone.href} class="block bg-warm-800 text-warm-50 no-underline hover:bg-warm-900 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm whitespace-nowrap overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 md:h-10 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm whitespace-nowrap overflow-hidden">
           <span class="hidden sm:inline text-warm-200"><span class="text-yellow-400" aria-hidden="true">★★★★★</span> {CONFIG.reviewsSummary}</span>
           <span class="hidden sm:inline text-warm-400" aria-hidden="true">·</span>
+          {CONFIG.sale.active && (
+            <span data-sale-until={CONFIG.sale.until} class="text-yellow-300 font-semibold">
+              {CONFIG.sale.strip} <span class="text-warm-400 font-normal" aria-hidden="true">·</span>
+            </span>
+          )}
           <span class="font-semibold">
-            Call for a free estimate: <span class="underline underline-offset-2">{CONFIG.phone.display}</span>
+            <span class={CONFIG.sale.active ? 'hidden sm:inline' : ''}>Call for a free estimate: </span><span class="underline underline-offset-2">{CONFIG.phone.display}</span>
           </span>
         </div>
       </a>
     )
   }
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-20">
+    <div class="flex items-center justify-between h-14 md:h-20">
       <a href="/" class="flex items-center gap-3 no-underline shrink-0">
         <img
           src={CONFIG.images.logoTransparent}
           alt={CONFIG.appName}
-          class="h-12 w-auto object-contain"
+          class="h-9 md:h-12 w-auto object-contain"
           loading="eager"
         />
         <div class="hidden sm:block lg:hidden xl:block font-heading text-lg font-semibold text-warm-800 leading-tight whitespace-nowrap">
