@@ -1,6 +1,6 @@
 # All Things Flooring & Tile
 
-Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and remodels in Eastman, GA, serving Dodge County and surrounding areas since 2009. The showroom closed 2026-08-31; phone and the site are the only ways in.
+Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and remodels in Eastman, GA, serving Dodge County and surrounding areas since 2009. The staffed showroom closed 2026-08-31; visits to the shop are by appointment (set up through the site), and phone and the site are the ways in.
 
 **Live site:** https://allthingsflooringntile.com (Cloudflare Pages — build command: `npm run build`, output: `dist`)
 
@@ -14,6 +14,9 @@ Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and
 - **Set up an estimate** (`/book`): quick-connect form, not a booked appointment. Ron or Jayme call or text to settle the time
 - **Flooring & Design** (`/studio`): room visualizer + flooring cost calculator
 - **Real Google reviews** (verbatim) and real job photos only (R2: `all-thing/site-images/work/`)
+- **Styles & Samples** (`/styles`): 13 cabinet lines in 4 door styles from the supplier catalog, hardware drawn over the real door photo, 18 floors; the sample button sends the picks to `/book`
+- **Sale band** (`CONFIG.sale`): a band under the header on every page plus a line in the top phone strip; December 2026 = up to 20% off kitchen cabinets and flooring orders of $1,500 or more; hides itself after the end date
+- **Shop visits by appointment:** Ron and Jayme are at the shop mornings and evenings; no store hours, no walk-in copy
 - **PWA** with QR install
 - **Config-driven:** all content lives in `src/config.ts`
 
@@ -39,6 +42,7 @@ Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and
 | `/custom` | Banner, custom planner, custom work, stairs, built-ins, FAQ |
 | `/book` | Set up an estimate (BookingForm island) + supplier bar |
 | `/studio` | Flooring & Design: room visualizer + cost calculator (Preact island) |
+| `/styles` | Styles & Samples (2026-11-30): pick a cabinet door style, color and hardware on the real sample-door photo, browse 18 floors, then "Get a ballpark" or "See samples in store". Supplier photos, no prices |
 | `/about` | Team bios: Ron, Jayme, Landin, Gavin |
 
 Removed 2026-11: `/newsletter`, `/community`, `/partners`, `/resources` (301 to `/` via `public/_redirects`).
@@ -55,6 +59,8 @@ File layout: see `CLAUDE.md`.
 - Reviews (real, verbatim), FAQ, team bios
 - Cabinets / build / custom pages, planner options, general price ranges (until Ron's numbers), page FAQs
 - Flooring calculator pricing, supplier logos, studio worker URL
+- Styles page (`styles`: cabinet lines, hardware, floors, button copy) and the sale (`sale`)
+- Phone bottom nav (`mobileNav`): Home, Flooring, Cabinets, Samples, Estimate
 
 ## Commands
 
