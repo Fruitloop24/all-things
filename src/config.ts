@@ -305,12 +305,18 @@ export const CONFIG = {
   },
 
   // ─── REVIEWS (real Google reviews, verbatim. Do not edit the text.) ───
-  reviewsSummary: '13 five-star reviews on Google',
+  // Amanda Harrison's is the first paragraph of a three-paragraph review (the full one made the card too tall).
+  reviewsSummary: '17 five-star reviews on Google',
   testimonials: [
+    { name: 'Amanda Harrison', source: 'Google review', rating: 5, project: 'Google review', text: 'I cannot recommend All Things Flooring and Tile highly enough! Ron, the owner, is hands down one of the most trustworthy and highly skilled contractors I have ever worked with. His integrity, professionalism, communication, fair pricing, and exceptional craftsmanship truly set him apart.' },
+    { name: 'Mike Reaves', source: 'Google review', rating: 5, project: 'Flooring', text: 'All Things Flooring did an excellent job on our flooring. Ron and his team did an amazing job, did exactly what they said they would, when they said they would do it with outstanding quality. Gavin, Landon and Logan are hard working very professional installers that are very skilled and pay attention to detail. They made you feel like your job was very important to them and went out of their way to make sure you were happy with the job they were doing! I am glad to have such high quality service available right here in Eastman!' },
     { name: 'Scott Spitler', source: 'Google review', rating: 5, project: 'Remodels, countertops and tile', text: 'Can’t say enough good things about Ron and his crew. They show up for work when they say they are going to and do an excellent job. We’ve had them work on everything from bathroom, remodels,roofing, countertops, plumbing, painting and lots of tile work. We have been very pleased with everything.' },
     { name: 'Kimberly Peacock', source: 'Google review', rating: 5, project: 'Tile, countertops, stairs and closets', text: 'My tile, backsplash, and counter tops turned out better than I hoped! My staircase is beautiful! They did an amazing job! Love my floors! I get the most compliments on my master closet! Super friendly and helpful!' },
+    { name: 'Michalla Williams', source: 'Google review', rating: 5, project: 'Kitchen update', text: 'Ron and his crew did a fantastic job of updating our kitchen. Everything was handled with care. Great communication throughout the process from both Ron and his workers.' },
+    { name: 'Jacob Ferguson', source: 'Google review', rating: 5, project: 'Google review', text: 'Ron and his team are absolutely exceptional. Highly skilled and dedicated to their craft. I can’t recommend them enough. Thanks Ron!' },
     { name: 'Stephanie Griffis', source: 'Google review', rating: 5, project: 'Covered porch build', text: 'Great new addition to my house is a covered porch that I contacted All Things Flooring and Tile to build for me. Such a pleasant experience from start to finish. Great work and great folks to deal with! Five Stars!!! Thanks guys!' },
     { name: 'Wendy Selph', source: 'Google review', rating: 5, project: 'Bathroom remodel', text: 'Ron from All Things Flooring and Tile did a great job helping me out with everything I needed for my bathroom remodel. Ron’s crew did an awesome job on demolition, installing shower, drywall, plumbing, flooring, painting, and clean-up.' },
+    { name: 'Lee Cannon', source: 'Google review', rating: 5, project: 'Repeat customer', text: 'Always responds immediately when I need them. Have done several jobs for me with no problems. Excellent work.' },
     { name: 'Gary DeLoach', source: 'Google review', rating: 5, project: 'Google review', text: 'They did a great job for a fair price!!!' },
     { name: 'Whitney Rogers', source: 'Google review', rating: 5, project: 'Google review', text: 'Awesome work!!! Great guys to work with. THANK YOU!!!' },
   ],
