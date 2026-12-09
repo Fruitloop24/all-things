@@ -29,6 +29,7 @@ src/
       kit.tsx                    # shared: Chips, Slider, PlannerCard (result box + send + call), money helpers, sendToBook
       prefill.ts                 # sessionStorage key: planner summary -> /book message
       CabinetPlanner.tsx         # island: cabinets ballpark (/cabinets)
+      ShowerPlanner.tsx          # island: tile shower ballpark (/showers), held at pricing.floor
       SimplePlanner.tsx          # island: ballpark planner from RangePricing, kind="custom" | "build"
     Studio.tsx                   # island: room visualizer + flooring cost calculator (/studio)
     BookingForm.tsx              # island: /book quick-connect form (Cerul-backed)
@@ -36,6 +37,7 @@ src/
   pages/
     index.astro                  # Hero gallery (word synced to panel), pick-where-to-start cards, reviews, suppliers, app, FAQ, CTA
     cabinets.astro               # Banner, intro, Cabinet Planner, gallery by room, page FAQ
+    showers.astro                # Banner, intro, Shower Planner, real shower photos, page FAQ
     build.astro                  # Banner, intro, build planner, new builds, barndominium kits, remodels, porch review, page FAQ
     custom.astro                 # Banner, intro, custom planner, barrel table, other one-off work, page FAQ
     book.astro                   # Set up an estimate (BookingForm) + supplier bar
@@ -58,6 +60,7 @@ worker/                          # Room visualizer worker. Do not touch from sit
 - **Shop visits are by appointment (owner, 2026-11-30; replaces the old "showroom is closed" rule).** Ron and Jayme are at the shop mornings and evenings, before and after work; nobody mans it during the day. People set up a visit through the site and meet them there. "In store" and "see samples at the shop" copy is fine. Still no store hours and no "walk in" or "stop by any time" copy (pages, FAQ, JSON-LD, manifest), because a daytime visitor finds a locked door.
 - **Copy rules:** no em-dashes, never "AI" in customer-facing copy, reviews in `testimonials` are real Google reviews, verbatim. No invented prices, towns or counts.
 - **Ballpark planners (funnel, not quotes):** all three section pages have one. The goal is a call or a form, so each loads with a default picked and a number already showing, a few chips and one slider, and ONE result box: the ballpark, one line saying what it covers, one disclaimer, "Send this to Ron and Jayme" and "Or call". Keep ranges TIGHT (high is about 1.4x low); a wide range reads as no answer. Ranges are GENERAL typical prices, not Ron's list, marked so in config: `cabinets.pricing` (per ft of wall by grade + countertop per sq ft, rounds to $100), `build.planner.pricing` (per sq ft or flat, rounds to $500), `custom.planner.pricing` (flat / per ft / per sq ft, rounds to $100). Sized items carry their slider in `size`. Page FAQs quote the same numbers: change both together. The ballpark goes to /book marked "ballpark only".
+- **Shower Planner (/showers, 2026-12-09):** three styles (standard, walk-in, curbless), each a starting price plus a rate per sq ft of shower floor; tile adds per sq ft; glass and extras are flat. Starting prices include tearing out the old shower (owner: always part of the job). The ballpark never shows under `pricing.floor` ($4,000 low, owner rule). There is no shower supplier on file, so the numbers are general 2026 ranges set on the generous side (owner: not the cheapest), waiting on Ron's feedback. The page FAQ quotes them: change both together. Phone bottom nav has six tabs since this page; drop or merge one if it reads crowded.
 - **Page order on section pages:** banner, intro, planner, photo galleries, page FAQ (FAQPage JSON-LD via `FAQ.astro`), CTA. The FAQs carry the SEO now that /resources is gone.
 - **Type system:** headings `font-heading` (Playfair Display), everything else the body face (Inter; `--font-sans` is set to Inter so unstyled elements never fall back). Scale: page H1 `text-3xl md:text-5xl`, section H2 `text-3xl md:text-4xl`, card titles (planners, booking form) `text-2xl md:text-3xl`, sub-group H3 `text-xl md:text-2xl`.
 - **/book is a quick-connect, not a booking.** CTAs say "Set up an estimate", never "Book". Form fields: name required, phone OR email required, address / preferred day / time of day / message optional; no day = no `preferred_start_iso` in the request. Tap-to-call, text and email buttons sit at the top of /book. Ron or Jayme call or text to settle the time. The server decides `request_received` vs live slots; slot step reads "Times that could work". Island talks to Cerul's 2-endpoint backend at `hetzner.cerul.org` (contract in `docs/adding-booking.md`, do not change it from the site). Planners prefill the message via sessionStorage (`planner/prefill.ts`) or `?message=`.
@@ -92,6 +95,7 @@ The worker requires these secrets (set via `wrangler secret put`):
 
 ## Current TODO
 
+- [ ] `CONFIG.showers.pricing`: general ranges live; adjust on Ron's feedback.
 - [ ] `CONFIG.cabinets.pricing`: general ranges live; swap in Ron's own numbers when he sends them.
 - [ ] Real barndominium photo to replace `PHOTOS.barndoExample`.
 - [ ] Expand `areaServed` / per-town landing pages (config-driven). See `docs/TODO.md`.

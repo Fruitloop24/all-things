@@ -63,6 +63,25 @@ export interface CabinetPricing {
   disclaimer: string
 }
 
+/**
+ * Tile shower pricing for the Shower Planner ballpark (/showers).
+ * Each style = a starting price (tear-out of the old shower, valve, pan, drain, waterproofing)
+ * plus a rate per square foot of shower floor. Tile adds per square foot; glass and extras are flat.
+ */
+export interface ShowerPricing {
+  styles: { key: string; label: string; base: PriceRange; perSqFt: PriceRange }[]
+  /** Added per square foot of shower floor, keyed by planner tile key. No entry = included. */
+  tilePerSqFt: Record<string, PriceRange | undefined>
+  /** Flat adds, keyed by planner glass key. No entry = nothing added. */
+  glass: Record<string, PriceRange | undefined>
+  /** Flat adds, keyed by planner extras key. */
+  extras: Record<string, PriceRange | undefined>
+  /** The ballpark never shows below this (owner rule: no shower job under the floor). */
+  floor: PriceRange
+  roundTo: number
+  disclaimer: string
+}
+
 /** General ranges for the Build and Custom planners. unit: sqft / lf (linear ft) / flat / none (no number). */
 export interface RangeItem {
   key: string
@@ -240,6 +259,7 @@ export const CONFIG = {
   nav: [
     { to: '/', label: 'Home' },
     { to: '/cabinets', label: 'Cabinets' },
+    { to: '/showers', label: 'Tile Showers', short: 'Showers' },
     { to: '/build', label: 'Build & Remodel', short: 'Build' },
     { to: '/custom', label: 'Custom Work', short: 'Custom' },
     { to: '/studio', label: 'Flooring & Design', short: 'Flooring' },
@@ -250,9 +270,10 @@ export const CONFIG = {
     { to: '/', label: 'Home', icon: 'home' },
     { to: '/studio', label: 'Flooring', icon: 'flooring' },
     { to: '/cabinets', label: 'Cabinets', icon: 'cabinets' },
+    { to: '/showers', label: 'Showers', icon: 'showers' },
     { to: '/styles', label: 'Samples', icon: 'samples' },
     { to: '/book', label: 'Estimate', icon: 'estimate' },
-  ] as { to: string; label: string; icon: 'home' | 'flooring' | 'cabinets' | 'samples' | 'estimate' | 'call' }[],
+  ] as { to: string; label: string; icon: 'home' | 'flooring' | 'cabinets' | 'showers' | 'samples' | 'estimate' | 'call' }[],
 
   // ─── HERO (landing rotating gallery) ───
   hero: {
@@ -276,6 +297,7 @@ export const CONFIG = {
     subheadline: 'One crew and one phone number, from the slab to the cabinets, floors and tile.',
     items: [
       { title: 'Cabinets', desc: 'Kitchens, baths, laundry rooms, pantries, closets and built-ins. Get a ballpark online.', photo: PHOTOS.whiteKitchen, position: 'center 50%', href: '/cabinets' },
+      { title: 'Tile Showers', desc: 'Standard, walk-in and curbless tile showers. Size yours and get a ballpark online.', photo: PHOTOS.showerWalkIn, position: 'center 50%', href: '/showers' },
       { title: 'Build & Remodel', desc: 'New houses and barndominium kits built start to finish, plus additions, porches and remodels.', photo: PHOTOS.farmhouse, position: 'center 60%', href: '/build' },
       { title: 'Custom Work', desc: 'Tables, bars, built-ins and one-off pieces. If you can picture it, we can build it.', photo: PHOTOS.barrelTableShop, position: 'center 62%', href: '/custom' },
       { title: 'Flooring & Design', desc: 'Hardwood, vinyl plank, tile and carpet. See a new floor in a photo of your room.', photo: PHOTOS.bonusRoom, position: 'center 70%', href: '/studio' },
@@ -369,6 +391,98 @@ export const CONFIG = {
       countertopSqFtPerLinearFoot: 2,
       disclaimer: 'A ballpark, not a quote. The free estimate gets you the real number.',
     } as CabinetPricing | null,
+  },
+
+  // ─── TILE SHOWERS PAGE + PLANNER ───
+  showers: {
+    title: 'Tile Showers in Eastman, GA',
+    description: 'Custom tile showers in Eastman, GA and Dodge County: standard, walk-in and curbless. See real jobs and get a ballpark with the Shower Planner.',
+    eyebrow: 'Tile Showers',
+    headline: 'Tile Showers in Eastman, GA',
+    intro: 'We tear out the old shower or tub and build a new tile shower in its place: pan, waterproofing, tile, glass and fixtures, all one crew. Start with the planner for a ballpark, then scroll down for some of our jobs.',
+    banner: { photo: PHOTOS.showerNiche, position: 'center 45%' },
+    galleryHeadline: 'Some of our showers',
+    photos: [PHOTOS.showerWalkIn, PHOTOS.showerSubway, PHOTOS.showerNiche, PHOTOS.showerBench, PHOTOS.clawfootTub],
+    planner: {
+      eyebrow: 'Shower Planner',
+      headline: 'Plan your shower',
+      subheadline: 'Pick a style, slide it to size and see a ballpark. Then send it over or call.',
+      sizeHint: 'Shower floor, length times width. 3 x 3 is 9. A tub space is about 15. 4 x 6 is 24.',
+      size: { min: 9, max: 48, step: 1 },
+      defaults: { style: 'standard', sqft: 15, tile: 'porcelain', glass: 'none' },
+      styles: [
+        { key: 'standard', label: 'Standard', desc: 'Tile walls and floor with a curb you step over.' },
+        { key: 'walkin', label: 'Walk-in', desc: 'A low curb, a wide opening and a custom pan.' },
+        { key: 'curbless', label: 'Curbless', desc: 'No curb at all. The floor slopes to the drain.' },
+      ],
+      tiles: [
+        { key: 'porcelain', label: 'Ceramic or porcelain' },
+        { key: 'large', label: 'Large or marble-look' },
+        { key: 'stone', label: 'Natural stone' },
+      ],
+      glass: [
+        { key: 'none', label: 'No glass' },
+        { key: 'framed', label: 'Framed door' },
+        { key: 'frameless', label: 'Frameless' },
+      ],
+      extras: [
+        { key: 'niche', label: 'Niche' },
+        { key: 'bench', label: 'Bench' },
+        { key: 'grab', label: 'Grab bar' },
+        { key: 'rain', label: 'Rain head' },
+        { key: 'tub', label: 'Take out a tub' },
+      ],
+    },
+    faqs: [
+      {
+        q: 'How much does a tile shower cost?',
+        a: 'Most tile showers we build land between $6,000 and $14,000, with the old shower torn out. Ballpark for a tub-sized shower: standard about $6,200 to $8,500, walk-in about $7,800 to $10,900, and curbless about $10,100 to $14,000. Use the planner above for a number on yours.',
+      },
+      {
+        q: 'Is tearing out the old shower included?',
+        a: 'Yes. Every ballpark includes taking out the old shower, a new pan, waterproofing and the tile. Taking out a bathtub is a little more, and the planner has a button for it.',
+      },
+      {
+        q: 'What is the difference between walk-in and curbless?',
+        a: 'A walk-in has a low curb and a wide opening. A curbless shower has no curb at all, so the floor is sloped to the drain and you can walk or roll straight in. Curbless takes more floor work, so it costs more.',
+      },
+      {
+        q: 'Can you do the rest of the bathroom too?',
+        a: 'Yes. One crew handles the shower, vanity, floors, drywall and paint, so the whole bathroom comes together.',
+      },
+      {
+        q: 'What areas do you serve?',
+        a: 'Eastman, Dodge County, McRae-Helena, Cochran, Telfair County, and surrounding Middle Georgia communities. Call us at (478) 298-6012 if you are not sure.',
+      },
+    ],
+    // GENERAL installed ranges built from published 2026 national figures, NOT Ron's own price list
+    // (no shower supplier on file). Replace with Ron's numbers when he gives them.
+    // Starting prices include tearing out the old shower. The FAQ above quotes these: change both together.
+    pricing: {
+      styles: [
+        { key: 'standard', label: 'Standard tile shower', base: { low: 3600, high: 5000 }, perSqFt: { low: 170, high: 235 } },
+        { key: 'walkin', label: 'Walk-in tile shower', base: { low: 4800, high: 6700 }, perSqFt: { low: 200, high: 280 } },
+        { key: 'curbless', label: 'Curbless tile shower', base: { low: 6600, high: 9200 }, perSqFt: { low: 230, high: 320 } },
+      ],
+      tilePerSqFt: {
+        large: { low: 40, high: 55 },
+        stone: { low: 120, high: 165 },
+      },
+      glass: {
+        framed: { low: 1000, high: 1400 },
+        frameless: { low: 1800, high: 2500 },
+      },
+      extras: {
+        niche: { low: 350, high: 500 },
+        bench: { low: 600, high: 850 },
+        grab: { low: 150, high: 225 },
+        rain: { low: 400, high: 550 },
+        tub: { low: 400, high: 550 },
+      },
+      floor: { low: 4000, high: 5600 },
+      roundTo: 100,
+      disclaimer: 'A ballpark, not a quote. The free estimate gets you the real number.',
+    } as ShowerPricing,
   },
 
   // ─── CUSTOM WORK PAGE ───

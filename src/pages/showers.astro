@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro'
+import PageBanner from '../components/PageBanner.astro'
+import PhotoGrid from '../components/PhotoGrid.astro'
+import EstimateCta from '../components/EstimateCta.astro'
+import FAQ from '../components/FAQ.astro'
+import ShowerPlanner from '../components/planner/ShowerPlanner'
+import { CONFIG } from '../config'
+
+const c = CONFIG.showers
+---
+
+<Base title={c.title} description={c.description}>
+  <PageBanner photo={c.banner.photo} position={c.banner.position} eyebrow={c.eyebrow} headline={c.headline} intro={c.intro} />
+
+  <section id="planner" class="py-10 md:py-14 bg-warm-50 scroll-mt-32">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+      <ShowerPlanner client:visible />
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20 bg-white border-t border-warm-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <h2 class="font-heading text-3xl md:text-4xl font-bold text-stone-900">{c.galleryHeadline}</h2>
+      <PhotoGrid photos={c.photos} cols="three" />
+    </div>
+  </section>
+
+  <FAQ faqs={c.faqs} headline="Shower Questions" />
+
+  <EstimateCta />
+</Base>

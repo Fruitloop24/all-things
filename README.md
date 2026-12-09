@@ -7,7 +7,7 @@ Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and
 ## What This Is
 
 - **Cabinets first:** landing hero is a rotating gallery of real jobs
-- **Ballpark planners** on `/cabinets`, `/build` and `/custom`, from GENERAL typical ranges in config (to be replaced by Ron's numbers); each hands its summary and ballpark to `/book`
+- **Ballpark planners** on `/cabinets`, `/showers`, `/build` and `/custom`, from GENERAL typical ranges in config (to be replaced by Ron's numbers); each hands its summary and ballpark to `/book`
 - **Build and remodel** (`/build`): new houses and barndominium kits built start to finish, additions, porches, remodels
 - **Custom work** (`/custom`): barrel and epoxy tables, bars, built-ins, shelving, countertops
 - **Page FAQs** with FAQPage JSON-LD on `/`, `/cabinets`, `/build`, `/custom`, `/studio`
@@ -38,6 +38,7 @@ Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and
 |-------|-------------|
 | `/` | Rotating hero gallery, pick-where-to-start cards, reviews, suppliers, app install, FAQ, CTA |
 | `/cabinets` | Banner, Cabinet Planner, cabinet photos by room, FAQ |
+| `/showers` | Tile Showers (2026-12-09): banner, Shower Planner (style, shower floor sq ft, tile, glass, extras; never shows under $4,000), real shower photos, FAQ |
 | `/build` | Banner, build planner, new builds, barndominium kits, remodels, FAQ |
 | `/custom` | Banner, custom planner, custom work, stairs, built-ins, FAQ |
 | `/book` | Set up an estimate (BookingForm island) + supplier bar |
@@ -60,7 +61,8 @@ File layout: see `CLAUDE.md`.
 - Cabinets / build / custom pages, planner options, general price ranges (until Ron's numbers), page FAQs
 - Flooring calculator pricing, supplier logos, studio worker URL
 - Styles page (`styles`: cabinet lines, hardware, floors, button copy) and the sale (`sale`)
-- Phone bottom nav (`mobileNav`): Home, Flooring, Cabinets, Samples, Estimate
+- Showers page (`showers`: planner chips, `pricing` with the $4,000 floor, FAQ)
+- Phone bottom nav (`mobileNav`): Home, Flooring, Cabinets, Showers, Samples, Estimate
 
 ## Commands
 

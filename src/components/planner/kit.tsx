@@ -42,6 +42,27 @@ export function Chips({ name, options, value, onChange }: { name: string; option
   )
 }
 
+/** Like Chips, but any number can be on at once (extras). */
+export function MultiChips({ name, options, value, onChange }: { name: string; options: Option[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div role="group" aria-label={name} class="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const on = value.includes(o.key)
+        return (
+          <button
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((k) => k !== o.key) : [...value, o.key])}
+            class={`px-4 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${on ? 'bg-warm-700 border-warm-700 text-white' : 'bg-white border-warm-200 text-stone-700 hover:border-warm-400'}`}
+          >
+            {o.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** Build the plain-text message the /book form gets prefilled with. */
 export function summaryText(title: string, rows: [string, string][]): string {
   return [title, ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].join('\n')
