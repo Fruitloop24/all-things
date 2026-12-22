@@ -153,13 +153,18 @@ async function handleGenerate(request, env, origin) {
   }
   await Promise.all(r2Ops);
 
+  // Both scans start together (they ran one after the other: ~5s wasted with a sample).
+  const roomScan = analyzeWithChatGPT(env, roomBase64, roomMime, 'room');
+  const flooringScan = hasImage ? analyzeWithChatGPT(env, flooringBase64, flooringMime, 'flooring') : null;
+  if (flooringScan) flooringScan.catch(() => {}); // reported below; never an unhandled rejection
+
   let roomAnalysis;
-  try { roomAnalysis = await analyzeWithChatGPT(env, roomBase64, roomMime, 'room'); }
+  try { roomAnalysis = await roomScan; }
   catch (err) { return jsonResponse({ error: 'Room scan failed', detail: err.message }, 502, origin); }
 
   let flooringAnalysis;
   if (hasImage) {
-    try { flooringAnalysis = await analyzeWithChatGPT(env, flooringBase64, flooringMime, 'flooring'); }
+    try { flooringAnalysis = await flooringScan; }
     catch (err) { return jsonResponse({ error: 'Flooring scan failed', detail: err.message }, 502, origin); }
   }
 
