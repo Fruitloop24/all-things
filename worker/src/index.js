@@ -11,7 +11,7 @@
  */
 
 // Model names live in wrangler.toml [vars]; these are the only fallbacks.
-const imageModel = (env) => env.IMAGE_MODEL || 'gpt-image-2.6-sunburst';
+const imageModel = (env) => env.IMAGE_MODEL || 'gpt-image-2.6-flare';
 const analyseModel = (env) => env.ANALYSE_MODEL || 'gpt-6.1-terra';
 
 const ALLOWED_ORIGINS = new Set([
@@ -214,7 +214,7 @@ Do NOT change anything except the floor. Return the edited photo.`;
     oaiForm.append('prompt', editPrompt);
     // auto keeps the customer's own photo shape; a fixed size re-crops it
     oaiForm.append('size', 'auto');
-    oaiForm.append('quality', 'medium');
+    oaiForm.append('quality', env.IMAGE_QUALITY || 'high');
 
     const oaiResponse = await fetch('https://api.openai.com/v1/images/edits', {
       method: 'POST',
