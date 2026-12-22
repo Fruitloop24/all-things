@@ -28,7 +28,7 @@ Website and PWA for **All Things Flooring & Tile**: cabinets, flooring, tile and
 | SEO | `astro-seo`, `@astrojs/sitemap`, JSON-LD `HomeAndConstructionBusiness` schema |
 | PWA | `@vite-pwa/astro` with Workbox, auto-update service worker |
 | Backend | Cloudflare Worker (`worker/src/index.js`) — origin allowlist + rate limit |
-| AI | Gemini 2.5 Flash (primary), OpenAI GPT-Image-1 (fallback) |
+| AI | OpenAI, models in `worker/wrangler.toml` `[vars]` (`ANALYSE_MODEL`, `IMAGE_MODEL`) |
 | Storage | Cloudflare R2 bucket `cerul-social-media` |
 | Deploy | Cloudflare Pages (frontend), Wrangler (worker) |
 
@@ -79,8 +79,7 @@ cd worker && wrangler deploy     # Deploy worker
 
 Set via `wrangler secret put` (these do NOT go in the frontend):
 
-- `GEMINI_KEY` — Google Gemini API key
-- `OPENAI_KEY` — OpenAI API key (fallback)
+- `OPENAI_KEY` — OpenAI API key (required)
 
 ## Worker Security
 

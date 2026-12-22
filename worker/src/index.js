@@ -5,11 +5,14 @@
  * - Rate limited: 10 requests / 60s / IP (Cloudflare ratelimit binding)
  * - Takes room photo + flooring sample
  * - Uploads both to R2 all-thing/uploads/
- * - Scans room + flooring with Gemini → JSON analysis
- * - Sends both photos + both JSONs to Gemini → edits the room photo with new floor
+ * - Scans room + flooring with OpenAI vision (ANALYSE_MODEL) → JSON analysis
+ * - Sends both photos + both JSONs to OpenAI (IMAGE_MODEL) → edits the room photo with new floor
  * - Saves analyses + edited image to R2 all-thing/downloads/
- * - Falls back to ChatGPT/OpenAI if Gemini slips
  */
+
+// Model names live in wrangler.toml [vars]; these are the only fallbacks.
+const imageModel = (env) => env.IMAGE_MODEL || 'gpt-image-2.6-sunburst';
+const analyseModel = (env) => env.ANALYSE_MODEL || 'gpt-6.1-terra';
 
 const ALLOWED_ORIGINS = new Set([
   'https://allthingsflooringntile.com',
@@ -151,22 +154,13 @@ async function handleGenerate(request, env, origin) {
   await Promise.all(r2Ops);
 
   let roomAnalysis;
-  let scanProvider = 'gemini';
-  try {
-    roomAnalysis = await analyzeWithGemini(env, roomBase64, roomMime, 'room');
-  } catch {
-    scanProvider = 'chatgpt';
-    try { roomAnalysis = await analyzeWithChatGPT(env, roomBase64, roomMime, 'room'); }
-    catch (e2) { return jsonResponse({ error: 'Room scan failed', detail: e2.message }, 502, origin); }
-  }
+  try { roomAnalysis = await analyzeWithChatGPT(env, roomBase64, roomMime, 'room'); }
+  catch (err) { return jsonResponse({ error: 'Room scan failed', detail: err.message }, 502, origin); }
 
   let flooringAnalysis;
   if (hasImage) {
-    try { flooringAnalysis = await analyzeWithGemini(env, flooringBase64, flooringMime, 'flooring'); }
-    catch {
-      try { flooringAnalysis = await analyzeWithChatGPT(env, flooringBase64, flooringMime, 'flooring'); }
-      catch (e2) { return jsonResponse({ error: 'Flooring scan failed', detail: e2.message }, 502, origin); }
-    }
+    try { flooringAnalysis = await analyzeWithChatGPT(env, flooringBase64, flooringMime, 'flooring'); }
+    catch (err) { return jsonResponse({ error: 'Flooring scan failed', detail: err.message }, 502, origin); }
   }
 
   await env.R2.put(`all-thing/downloads/room-analysis-${id}.json`, JSON.stringify(roomAnalysis, null, 2), {
@@ -207,194 +201,53 @@ LIGHTING — present in the best light:
 
 Do NOT change anything except the floor. Return the edited photo.`;
 
-  let imageData = null;
-  let imageMime = null;
-  let designNotes = null;
-  let editProvider = 'gemini';
-
+  let imageData;
+  const imageMime = 'image/png';
   try {
-    const parts = [
-      { text: editPrompt },
-      { inline_data: { mime_type: roomMime, data: roomBase64 } },
-    ];
+    if (!env.OPENAI_KEY) throw new Error('No OPENAI_KEY configured');
+    const oaiForm = new FormData();
+    oaiForm.append('model', imageModel(env));
+    oaiForm.append('image[]', new Blob([roomBytes], { type: roomMime }), 'room.jpg');
     if (hasImage) {
-      parts.push({ inline_data: { mime_type: flooringMime, data: flooringBase64 } });
+      oaiForm.append('image[]', new Blob([flooringBytes], { type: flooringMime }), 'flooring.jpg');
     }
+    oaiForm.append('prompt', editPrompt);
+    // auto keeps the customer's own photo shape; a fixed size re-crops it
+    oaiForm.append('size', 'auto');
+    oaiForm.append('quality', 'medium');
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${env.GEMINI_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseModalities: ['TEXT', 'IMAGE'],
-            temperature: 0.3,
-          },
-        }),
-      }
-    );
+    const oaiResponse = await fetch('https://api.openai.com/v1/images/edits', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${env.OPENAI_KEY}` },
+      body: oaiForm,
+    });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Gemini API ${response.status}: ${errText}`);
-    }
-
-    const result = await response.json();
-    const resParts = result.candidates?.[0]?.content?.parts;
-    if (!resParts || resParts.length === 0) throw new Error('No parts in Gemini response');
-
-    for (const part of resParts) {
-      const imgPart = part.inline_data || part.inlineData;
-      if (imgPart) {
-        imageData = imgPart.data;
-        imageMime = imgPart.mime_type || imgPart.mimeType || 'image/png';
-      }
-      if (part.text) {
-        designNotes = part.text;
-      }
-    }
-
-    if (!imageData) throw new Error('Gemini returned no image');
-
-  } catch (geminiErr) {
-    console.error('Gemini image edit failed:', geminiErr.message);
-
-    if (!env.OPENAI_KEY) {
-      return jsonResponse({ error: 'Image edit failed', detail: geminiErr.message }, 502, origin);
-    }
-
-    editProvider = 'chatgpt';
-    try {
-      const oaiForm = new FormData();
-      oaiForm.append('model', 'gpt-image-1');
-      oaiForm.append('image[]', new Blob([roomBytes], { type: roomMime }), 'room.jpg');
-      if (hasImage) {
-        oaiForm.append('image[]', new Blob([flooringBytes], { type: flooringMime }), 'flooring.jpg');
-      }
-      oaiForm.append('prompt', editPrompt);
-      oaiForm.append('size', '1024x1024');
-
-      const oaiResponse = await fetch('https://api.openai.com/v1/images/edits', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${env.OPENAI_KEY}` },
-        body: oaiForm,
-      });
-
-      if (!oaiResponse.ok) throw new Error(`OpenAI ${oaiResponse.status}`);
-      const oaiResult = await oaiResponse.json();
-      imageData = oaiResult.data?.[0]?.b64_json;
-      if (!imageData) throw new Error('OpenAI returned no image');
-      imageMime = 'image/png';
-    } catch (oaiErr) {
-      return jsonResponse({ error: 'All providers failed', detail: oaiErr.message }, 502, origin);
-    }
+    if (!oaiResponse.ok) throw new Error(`OpenAI ${oaiResponse.status}: ${(await oaiResponse.text()).slice(0, 300)}`);
+    const oaiResult = await oaiResponse.json();
+    imageData = oaiResult.data?.[0]?.b64_json;
+    if (!imageData) throw new Error('OpenAI returned no image');
+  } catch (err) {
+    console.error('Image edit failed:', err.message);
+    return jsonResponse({ error: 'Image edit failed', detail: err.message }, 502, origin);
   }
 
   const ext = imageMime.includes('png') ? 'png' : 'jpg';
   const imageKey = `all-thing/downloads/edited-room-${id}.${ext}`;
   await env.R2.put(imageKey, base64ToArrayBuffer(imageData), {
     httpMetadata: { contentType: imageMime },
-    customMetadata: { editProvider, scanProvider, editedAt: new Date().toISOString() },
+    customMetadata: { editProvider: 'chatgpt', scanProvider: 'chatgpt', editedAt: new Date().toISOString() },
   });
 
   return jsonResponse({
     success: true,
     id,
-    designNotes,
+    designNotes: null,
     imageMime,
     imageBase64: imageData,
   }, 200, origin);
 }
 
-// ── Gemini Vision Analysis ──
-
-async function analyzeWithGemini(env, base64, mimeType, type) {
-  const prompt = type === 'room'
-    ? `You are an expert interior designer and flooring specialist. Analyze this room photo and return a detailed JSON object with these fields:
-{
-  "room_type": "living room / bedroom / kitchen / bathroom / etc",
-  "dimensions_estimate": "estimated room size",
-  "current_flooring": "description of current flooring if visible",
-  "lighting": {
-    "type": "natural / artificial / mixed",
-    "direction": "where light is coming from",
-    "intensity": "bright / moderate / dim",
-    "color_temperature": "warm / neutral / cool"
-  },
-  "perspective": {
-    "angle": "eye level / above / below",
-    "vanishing_point": "description of perspective lines",
-    "floor_visible_percentage": "estimated % of floor visible"
-  },
-  "color_palette": {
-    "walls": "dominant wall color",
-    "trim": "trim/molding color",
-    "furniture": ["main furniture colors"],
-    "overall_tone": "warm / cool / neutral"
-  },
-  "style": "modern / traditional / farmhouse / industrial / etc",
-  "recommendations": "brief note on what flooring styles would complement this room"
-}
-Return ONLY valid JSON, no markdown or extra text.`
-    : `You are an expert flooring analyst. Analyze this flooring sample photo and return a detailed JSON object with these fields:
-{
-  "flooring_type": "hardwood / vinyl / tile / carpet / laminate / etc",
-  "material": "specific material description",
-  "color": {
-    "primary": "main color",
-    "secondary": "accent or grain color",
-    "hex_estimate": "#hex color code",
-    "tone": "warm / cool / neutral"
-  },
-  "pattern": {
-    "type": "plank / herringbone / tile grid / random / etc",
-    "direction": "horizontal / vertical / diagonal",
-    "repeat_size": "estimated pattern repeat"
-  },
-  "texture": "smooth / textured / hand-scraped / matte / glossy",
-  "grain": "description of wood grain or surface pattern if applicable",
-  "condition": "new / good / worn / damaged",
-  "style_match": "what room styles this flooring suits best",
-  "warmth_rating": "1-10 scale of visual warmth"
-}
-Return ONLY valid JSON, no markdown or extra text.`;
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: mimeType, data: base64 } },
-          ],
-        }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 2048,
-        },
-      }),
-    }
-  );
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API ${response.status}: ${errText}`);
-  }
-
-  const result = await response.json();
-  const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('No response from Gemini');
-
-  const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-  return JSON.parse(cleaned);
-}
-
-// ── ChatGPT Vision Fallback ──
+// ── OpenAI Vision Analysis ──
 
 async function analyzeWithChatGPT(env, base64, mimeType, type) {
   if (!env.OPENAI_KEY) throw new Error('No OPENAI_KEY configured');
@@ -410,7 +263,7 @@ async function analyzeWithChatGPT(env, base64, mimeType, type) {
       'Authorization': `Bearer ${env.OPENAI_KEY}`,
     },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
+      model: analyseModel(env),
       messages: [{
         role: 'user',
         content: [
@@ -418,7 +271,9 @@ async function analyzeWithChatGPT(env, base64, mimeType, type) {
           { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } },
         ],
       }],
-      max_tokens: 2048,
+      max_completion_tokens: 2048,
+      // GPT-6 rejects `temperature` unless reasoning is off
+      reasoning_effort: 'none',
       temperature: 0.2,
     }),
   });

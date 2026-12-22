@@ -7,7 +7,7 @@ Website for All Things Flooring & Tile in Eastman, GA: cabinets first, then buil
 - **Frontend:** Astro 6 (pure static output — no adapter), Preact islands for interactivity, Tailwind CSS 4 (via `@tailwindcss/vite`)
 - **SEO/PWA:** `astro-seo`, `@astrojs/sitemap`, `@vite-pwa/astro` (autoUpdate), JSON-LD `HomeAndConstructionBusiness` schema
 - **Backend:** Cloudflare Worker (`worker/src/index.js`) — single `/generate` POST endpoint, wide-open CORS
-- **AI:** Gemini 2.5 Flash (primary) with OpenAI GPT-Image-1 fallback for room visualization
+- **AI:** OpenAI, models in `worker/wrangler.toml` `[vars]` (`ANALYSE_MODEL`, `IMAGE_MODEL`)
 - **Storage:** Cloudflare R2 bucket `cerul-social-media` (paths: `all-thing/uploads/`, `all-thing/downloads/`)
 - **Deploy:** Cloudflare Pages (frontend, `astro build` → `dist/`), `cd worker && wrangler deploy` (worker)
 
@@ -65,7 +65,7 @@ worker/                          # Room visualizer worker. Do not touch from sit
 - **Type system:** headings `font-heading` (Playfair Display), everything else the body face (Inter; `--font-sans` is set to Inter so unstyled elements never fall back). Scale: page H1 `text-3xl md:text-5xl`, section H2 `text-3xl md:text-4xl`, card titles (planners, booking form) `text-2xl md:text-3xl`, sub-group H3 `text-xl md:text-2xl`.
 - **/book is a quick-connect, not a booking.** CTAs say "Set up an estimate", never "Book". Form fields: name required, phone OR email required, address / preferred day / time of day / message optional; no day = no `preferred_start_iso` in the request. Tap-to-call, text and email buttons sit at the top of /book. Ron or Jayme call or text to settle the time. The server decides `request_received` vs live slots; slot step reads "Times that could work". Island talks to Cerul's 2-endpoint backend at `hetzner.cerul.org` (contract in `docs/adding-booking.md`, do not change it from the site). Planners prefill the message via sessionStorage (`planner/prefill.ts`) or `?message=`.
 - **Team name spelling:** it is Jayme (Fordham), not Jamie. Image file `jamie-hat.png` and key `photo: 'jamie'` keep the old spelling on purpose.
-- **Worker AI pipeline:** Upload room + flooring images → R2 storage → Gemini analyzes both → Gemini edits room with new floor → saves to R2 → returns base64. Falls back to OpenAI if Gemini fails.
+- **Worker AI pipeline:** Upload room + flooring images → R2 storage → OpenAI analyzes both → OpenAI edits room with new floor → saves to R2 → returns base64.
 - **Worker security:** Origin allowlist (`allthingsflooringntile.com`, `www.` variant, `*.all-things.pages.dev` previews, localhost dev ports) enforced on `/generate`. `/health` is open. Rate limited to 10 req / 60s / IP via Cloudflare's native `[[unsafe.bindings]] type = "ratelimit"` binding.
 
 ## Commands
@@ -82,8 +82,7 @@ cd worker && wrangler deploy         # Deploy worker
 ## Worker Secrets
 
 The worker requires these secrets (set via `wrangler secret put`):
-- `GEMINI_KEY` — Google Gemini API key
-- `OPENAI_KEY` — OpenAI API key (fallback, optional but recommended)
+- `OPENAI_KEY` — OpenAI API key (required)
 
 ## Coding Conventions
 
